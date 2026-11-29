@@ -1,5 +1,5 @@
 import {currentAllowList} from "./currentAllowList";
-import {MethodCall} from "./MethodCall";
+import {currentCalls} from "./currentCalls";
 import {MethodCaptor} from "./MethodCaptor";
 import {ProcessStream} from "./ProcessStream";
 
@@ -42,7 +42,6 @@ export function captureStream(streamName: ProcessStream): MethodCaptor {
     }
 
     const originalDescriptor = Object.getOwnPropertyDescriptor(stream, "write");
-    const calls: MethodCall[] = [];
 
     function streamOverride(chunk: Uint8Array | string, cb?: WriteCallback): boolean;
     function streamOverride(chunk: Uint8Array | string, encoding?: BufferEncoding, cb?: WriteCallback): boolean;
@@ -56,13 +55,18 @@ export function captureStream(streamName: ProcessStream): MethodCaptor {
             encoding = undefined;
         }
 
-        const message = chunkToString(chunk, encoding);
+        const value = chunkToString(chunk, encoding);
 
-        if (!currentAllowList.isStreamAllowed(streamName, message)) {
-            const call = {message, stack: ""};
-            Error.captureStackTrace?.(call, streamOverride);
+        if (!currentAllowList.isStreamAllowed(streamName, value)) {
+            const message = [
+                `Expected test not to write to process.${streamName}.`,
+                `"${value}"`,
+                `If expected, use allowStream("${streamName}", ...) to add an exception.`
+            ];
+            const error = new Error(message.join("\n\n"));
+            Error.captureStackTrace?.(error, streamOverride);
 
-            calls.push(call);
+            currentCalls.register(error);
         }
 
         cb?.();
@@ -72,8 +76,6 @@ export function captureStream(streamName: ProcessStream): MethodCaptor {
 
     return {
         capture() {
-            calls.length = 0;
-
             stream.write = streamOverride;
         },
 
@@ -85,16 +87,6 @@ export function captureStream(streamName: ProcessStream): MethodCaptor {
                 // prototype. Remove the instance override.
                 Reflect.deleteProperty(stream, "write");
             }
-
-            if (!calls.length) {
-                return [];
-            }
-
-            return [
-                `Expected test not to write to process.${streamName}.`,
-                ...calls.map(({message, stack}) => `${message}\n${stack}`),
-                `If expected, use allowStream("${streamName}", ...) to add an exception.`
-            ];
         }
     };
 }

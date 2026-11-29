@@ -1,4 +1,4 @@
 export interface MethodCaptor {
     capture(): void;
-    release(): string[];
+    release(): void;
 }

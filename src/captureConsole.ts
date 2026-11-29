@@ -1,15 +1,14 @@
 import {ConsoleMethod} from "./ConsoleMethod";
 import {FormatLike} from "./FormatLike";
-import {MethodCall} from "./MethodCall";
 import {MethodCaptor} from "./MethodCaptor";
 import {currentAllowList} from "./currentAllowList";
+import {currentCalls} from "./currentCalls";
 
 export function captureConsole(method: ConsoleMethod, format: FormatLike): MethodCaptor {
     const originalDescriptor = Object.getOwnPropertyDescriptor(console, method);
-    const calls: MethodCall[] = [];
 
     function consoleOverride(...args: any[]) {
-        let message: string;
+        let value: string;
 
         if (method === "assert") {
             const [condition, ...data] = args;
@@ -19,25 +18,28 @@ export function captureConsole(method: ConsoleMethod, format: FormatLike): Metho
                 return;
             }
 
-            message = data.length ? `Assertion failed: ${format(...data)}` : "Assertion failed";
+            value = data.length ? `Assertion failed: ${format(...data)}` : "Assertion failed";
         } else {
-            message = format(...args);
+            value = format(...args);
         }
 
-        if (currentAllowList.isConsoleAllowed(method, message)) {
+        if (currentAllowList.isConsoleAllowed(method, value)) {
             return;
         }
 
-        const call = {message, stack: ""};
-        Error.captureStackTrace?.(call, consoleOverride);
+        const message = [
+            `Expected test not to call console.${method}().`,
+            `"${value}"`,
+            `If expected, use allowConsole("${method}", ...) to add an exception.`
+        ];
+        const error = new Error(message.join("\n\n"));
+        Error.captureStackTrace?.(error, consoleOverride);
 
-        calls.push(call);
+        currentCalls.register(error);
     }
 
     return {
         capture() {
-            calls.length = 0;
-
             console[method] = consoleOverride;
         },
 
@@ -49,16 +51,6 @@ export function captureConsole(method: ConsoleMethod, format: FormatLike): Metho
                 // prototype. Remove the instance override.
                 Reflect.deleteProperty(console, method);
             }
-
-            if (!calls.length) {
-                return [];
-            }
-
-            return [
-                `Expected test not to call console.${method}().`,
-                ...calls.map(({message, stack}) => `${message}\n${stack}`),
-                `If expected, use allowConsole("${method}", ...) to add an exception.`
-            ];
         }
     };
 }

@@ -3,6 +3,7 @@ import {captureConsole} from "./captureConsole";
 import {captureStream} from "./captureStream";
 import {ConsoleMethod} from "./ConsoleMethod";
 import {currentAllowList} from "./currentAllowList";
+import {currentCalls} from "./currentCalls";
 import {currentTestApi} from "./currentTestApi";
 import {defaultFormat} from "./defaultFormat";
 import {ProcessStream} from "./ProcessStream";
@@ -32,15 +33,20 @@ export function setupConsole({
     beforeEach(function () {
         currentTestApi.enterTest();
         currentAllowList.reset();
+        currentCalls.reset();
         captors.forEach((captor) => captor.capture());
     });
 
     afterEach(function () {
         currentTestApi.exitTest();
-        const failures = captors.flatMap((captor) => captor.release());
+        captors.forEach((captor) => captor.release());
 
-        if (failures.length) {
-            throw new Error(failures.join("\n\n"));
+        // Only capture and throw the first error, matching the behavior of the
+        // test runner, which stops on the first failed assertion.
+        const firstError = currentCalls.first();
+
+        if (firstError) {
+            throw firstError;
         }
     });
 }

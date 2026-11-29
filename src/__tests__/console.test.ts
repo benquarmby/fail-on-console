@@ -4,7 +4,7 @@ const consoleDescriptors = Object.getOwnPropertyDescriptors(console);
 
 describe("console method monitoring", function () {
     afterAll(function () {
-        // Should faithfully restore the after all tests
+        // Should faithfully restore the console after all tests
         expect(Object.getOwnPropertyDescriptors(console)).toEqual(consoleDescriptors);
     });
 
