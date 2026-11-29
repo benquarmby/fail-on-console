@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.3](https://github.com/benquarmby/fail-on-console/compare/v1.5.2...v1.5.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* faithfully restore the console and process streams after each test ([bc63edb](https://github.com/benquarmby/fail-on-console/commit/bc63edb33aebb384368218ca6c619a284b3165a4))
+
 ## [1.5.2](https://github.com/benquarmby/fail-on-console/compare/v1.5.1...v1.5.2) (2026-11-23)
 
 
