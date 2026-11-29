@@ -169,6 +169,10 @@ Registers a temporary or global allowlist rule for a monitored process stream.
 
 Mocha is unsupported due to API incompatibilities related to test context. There are no clean or reliable workarounds for integration.
 
+### `console.dir`
+
+Monitoring the output of `console.dir` is currently unsupported.
+
 ### Browser Mode
 
 `process.stdout` and `process.stderr` don't exist in a real browser environment, so the `streams` option has no effect under Vitest Browser Mode. `setupConsole` detects this and silently skips stream monitoring rather than throwing. `methods` monitoring is unaffected and works normally.
