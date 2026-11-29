@@ -7,9 +7,7 @@ type WriteCallback = (err?: Error | null) => void;
 
 const stubCaptor: MethodCaptor = {
     capture() {},
-    release() {
-        return [];
-    }
+    release() {}
 };
 
 function chunkToString(chunk: unknown, encoding: BufferEncoding = "utf8"): string {
