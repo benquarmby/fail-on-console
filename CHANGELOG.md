@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.3-alpha.1](https://github.com/benquarmby/fail-on-console/compare/v1.5.3-alpha...v1.5.3-alpha.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* only report the first console violation ([62e7bfc](https://github.com/benquarmby/fail-on-console/commit/62e7bfc94337d530f546922fc4156f53d02cafe1))
+
 ## [1.5.3-alpha](https://github.com/benquarmby/fail-on-console/compare/v1.5.2...v1.5.3-alpha) (2026-11-26)
 
 
